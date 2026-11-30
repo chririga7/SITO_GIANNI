@@ -371,12 +371,8 @@ document.querySelectorAll('a[href^="#"]').forEach(function(a) {
             typeof choice.stats === "boolean") return choice;
         return null;
       }
-
-      // Il vecchio banner chiedeva il consenso solo per la mappa.
-      var previous = localStorage.getItem("cookie-consent");
-      var time = Number(localStorage.getItem("cookie-consent-time"));
-      var legacy = { maps: previous === "accepted", stats: false, time: time };
-      if ((previous === "accepted" || previous === "rejected") && isCurrent(legacy)) return legacy;
+      // Le scelte del vecchio banner (solo mappa) non valgono più: con Umami cambiano le terze
+      // parti, quindi il banner va riproposto (Linee guida Garante 10/06/2021, par. 6.2).
     } catch (error) {
       // Se il browser blocca il salvataggio, la scelta vale solo per la pagina aperta.
     }
