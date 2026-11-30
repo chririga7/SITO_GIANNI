@@ -1334,6 +1334,14 @@ h3 {
   padding: 0 0 2rem;
 }
 
+/* Desktop: i link del footer stanno a destra, dove c'è il bottone WhatsApp fisso
+   (56px a 1.5rem dal bordo). Spazio in fondo per non finirci sotto. */
+@media (min-width: 721px) {
+  .footer {
+    padding-bottom: calc(56px + 2.5rem);
+  }
+}
+
 .footer-inner {
   display: flex;
   align-items: center;
