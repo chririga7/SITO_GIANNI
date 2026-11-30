@@ -475,6 +475,17 @@ document.querySelectorAll('a[href^="#"]').forEach(function(a) {
   document.getElementById("cookie-save").addEventListener("click", function () {
     save(mapChoice.checked, statsChoice.checked);
   });
+  // "Mostra mappa": con una scelta già salvata attiva subito la mappa (statistiche invariate);
+  // al primo accesso apre le opzioni del banner con la mappa spuntata, per chiedere anche le statistiche.
+  document.getElementById("map-enable").addEventListener("click", function () {
+    if (preferences) {
+      save(true, Boolean(statsAllowed()));
+    } else {
+      options.open = true;
+      mapChoice.checked = true;
+      mapChoice.focus({ preventScroll: true });
+    }
+  });
   manage.addEventListener("click", function (event) {
     event.preventDefault();
     openedFromFooter = true;

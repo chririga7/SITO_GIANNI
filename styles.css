@@ -1656,6 +1656,8 @@ h3 {
 
 .map-placeholder {
   display: flex;
+  flex-direction: column;
+  gap: 1rem;
   align-items: center;
   justify-content: center;
   height: 100%;
@@ -1669,6 +1671,13 @@ h3 {
 
 .map-placeholder[hidden] {
   display: none;
+}
+
+.map-placeholder .button {
+  color: var(--text);
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
 }
 
 .contact-panel a[data-contact-event="Indicazioni Maps"] {

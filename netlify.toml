@@ -2,3 +2,23 @@
 [build]
   publish = "."
   command = ""
+
+# File di sviluppo presenti nella root: rispondono 404 invece di essere pubblici.
+# force = true serve perché i file esistono (shadowing); "to" punta a una pagina esistente.
+[[redirects]]
+  from = "/build-images.js"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/package.json"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/package-lock.json"
+  to = "/"
+  status = 404
+  force = true
