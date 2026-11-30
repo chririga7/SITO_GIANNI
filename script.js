@@ -339,98 +339,169 @@ document.querySelectorAll('a[href^="#"]').forEach(function(a) {
   });
 });
 
+/* Preferenze per la mappa e le statistiche. I link di contatto restano nativi. */
 (function initCookieBanner() {
   var banner = document.getElementById("cookie-banner");
-  var acceptBtn = document.getElementById("cookie-accept");
-  var rejectBtn = document.getElementById("cookie-reject");
-  var closeBtn = document.getElementById("cookie-close");
-  var manageBtn = document.getElementById("cookie-manage");
-  var mapContainer = document.getElementById("map-container");
   if (!banner) return;
 
-  function loadMap() {
-    if (!mapContainer || mapContainer.querySelector("iframe")) return;
-    var src = mapContainer.dataset.src;
-    if (!src) return;
-    var iframe = document.createElement("iframe");
-    iframe.title = "Mappa del negozio A PUT\u00ccA DEL BARB\u00c9E";
-    iframe.src = src;
-    iframe.loading = "lazy";
-    iframe.referrerPolicy = "no-referrer-when-downgrade";
-    var placeholder = mapContainer.querySelector(".map-placeholder");
-    if (placeholder) placeholder.remove();
-    mapContainer.appendChild(iframe);
+  var options = document.getElementById("cookie-options");
+  var mapChoice = document.getElementById("consent-map");
+  var statsChoice = document.getElementById("consent-stats");
+  var manage = document.getElementById("cookie-manage");
+  var map = document.getElementById("map-container");
+  var config = document.getElementById("site-script").dataset;
+  var preferenceKey = "cookie-preferences-v2";
+  var maxAge = 180 * 24 * 60 * 60 * 1000;
+  var openedFromFooter = false;
+  var trackerRequested = false;
+  var waitingForTracker = false;
+  var pendingClicks = [];
+
+  function isCurrent(choice) {
+    return choice && Number.isFinite(choice.time) && choice.time <= Date.now() &&
+      Date.now() - choice.time < maxAge;
   }
 
-  function hideBanner() {
-    banner.hidden = true;
-  }
-
-  function reject() {
-    localStorage.setItem("cookie-consent", "rejected");
-    hideBanner();
-  }
-
-  /* Scadenza 6 mesi (linee guida Garante) */
-  var SIX_MONTHS = 180 * 24 * 60 * 60 * 1000;
-  var consentTime = localStorage.getItem("cookie-consent-time");
-  var consent = localStorage.getItem("cookie-consent");
-
-  if (consent && consentTime && (Date.now() - Number(consentTime)) > SIX_MONTHS) {
-    localStorage.removeItem("cookie-consent");
-    localStorage.removeItem("cookie-consent-time");
-    consent = null;
-  }
-
-  /* Applica scelta precedente al caricamento */
-  if (consent === "accepted") {
-    loadMap();
-  }
-  /* Se rejected o nessuna scelta: la mappa NON si carica */
-
-  if (!consent) {
-    banner.hidden = false;
-  }
-
-  function saveTime() {
-    localStorage.setItem("cookie-consent-time", String(Date.now()));
-  }
-
-  acceptBtn.addEventListener("click", function () {
-    localStorage.setItem("cookie-consent", "accepted");
-    saveTime();
-    hideBanner();
-    loadMap();
-  });
-
-  rejectBtn.addEventListener("click", function () {
-    reject();
-    saveTime();
-  });
-
-  /* X chiude il banner = rifiuto (solo cookie tecnici, come da linee guida Garante) */
-  if (closeBtn) {
-    closeBtn.addEventListener("click", function () { reject(); saveTime(); });
-  }
-
-  /* Link "Gestisci cookie" nel footer riapre il banner */
-  if (manageBtn) {
-    manageBtn.addEventListener("click", function (e) {
-      e.preventDefault();
-      localStorage.removeItem("cookie-consent");
-      /* Rimuovi mappa se presente */
-      var iframe = mapContainer && mapContainer.querySelector("iframe");
-      if (iframe) {
-        iframe.remove();
-        var ph = document.createElement("div");
-        ph.className = "map-placeholder";
-        ph.innerHTML = '<p>La mappa viene mostrata dopo aver accettato i cookie.<br><a href="https://www.google.com/maps?q=Via+Sant%27Albino+16,+20900+Monza+MB" target="_blank" rel="noopener noreferrer">Apri su Google Maps</a></p>';
-        mapContainer.appendChild(ph);
+  function readPreferences() {
+    try {
+      var saved = localStorage.getItem(preferenceKey);
+      if (saved !== null) {
+        var choice = JSON.parse(saved);
+        if (isCurrent(choice) && typeof choice.maps === "boolean" &&
+            typeof choice.stats === "boolean") return choice;
+        return null;
       }
-      banner.hidden = false;
-      window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-    });
+
+      // Il vecchio banner chiedeva il consenso solo per la mappa.
+      var previous = localStorage.getItem("cookie-consent");
+      var time = Number(localStorage.getItem("cookie-consent-time"));
+      var legacy = { maps: previous === "accepted", stats: false, time: time };
+      if ((previous === "accepted" || previous === "rejected") && isCurrent(legacy)) return legacy;
+    } catch (error) {
+      // Se il browser blocca il salvataggio, la scelta vale solo per la pagina aperta.
+    }
+    return null;
   }
+
+  var preferences = readPreferences();
+
+  function statsAllowed() {
+    return isCurrent(preferences) && preferences.stats;
+  }
+
+  function updateMap(allowed) {
+    var frame = map.querySelector("iframe");
+    map.querySelector(".map-placeholder").hidden = allowed;
+    if (allowed && !frame) {
+      frame = document.createElement("iframe");
+      frame.title = "Mappa del negozio A PUTÌA DEL BARBÉE";
+      frame.loading = "lazy";
+      frame.referrerPolicy = "no-referrer-when-downgrade";
+      frame.src = map.dataset.src;
+      map.appendChild(frame);
+    } else if (!allowed && frame) {
+      frame.remove();
+    }
+  }
+
+  function sendClick(click) {
+    if (click.position) {
+      window.umami.track(click.name, { posizione: click.position });
+    } else {
+      window.umami.track(click.name);
+    }
+  }
+
+  function loadStatistics() {
+    if (trackerRequested || !["aputiadelbarbee.com", "www.aputiadelbarbee.com"].includes(location.hostname)) return;
+    if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(config.websiteId)) return;
+    trackerRequested = true;
+    waitingForTracker = true;
+
+    // Controlla il consenso anche per le visite automatiche e gli invii in corso di avvio.
+    window.checkUmamiConsent = function (type, payload) {
+      return statsAllowed() ? payload : false;
+    };
+    var tracker = document.createElement("script");
+    tracker.src = config.trackerSrc;
+    tracker.dataset.websiteId = config.websiteId;
+    tracker.dataset.beforeSend = "checkUmamiConsent";
+    tracker.dataset.excludeSearch = "true";
+    tracker.dataset.excludeHash = "true";
+    tracker.onload = function () {
+      waitingForTracker = false;
+      if (statsAllowed() && window.umami) pendingClicks.forEach(sendClick);
+      pendingClicks = [];
+    };
+    tracker.onerror = function () {
+      waitingForTracker = false;
+      pendingClicks = [];
+    };
+    document.head.appendChild(tracker);
+  }
+
+  function applyPreferences() {
+    mapChoice.checked = Boolean(preferences && preferences.maps);
+    statsChoice.checked = Boolean(statsAllowed());
+    options.open = false;
+    banner.hidden = Boolean(preferences);
+    updateMap(mapChoice.checked);
+    if (statsChoice.checked) loadStatistics();
+    else pendingClicks = [];
+  }
+
+  function save(maps, stats) {
+    var restoreFocus = openedFromFooter;
+    openedFromFooter = false;
+    preferences = { maps: maps, stats: stats, time: Date.now() };
+    try {
+      localStorage.setItem(preferenceKey, JSON.stringify(preferences));
+      localStorage.removeItem("cookie-consent");
+      localStorage.removeItem("cookie-consent-time");
+    } catch (error) {
+      // I servizi rispettano comunque la scelta in memoria.
+    }
+    applyPreferences();
+    if (restoreFocus) manage.focus({ preventScroll: true });
+  }
+
+  document.addEventListener("click", function (event) {
+    var link = event.target.closest("a[data-contact-event]");
+    if (!link || !statsAllowed()) return;
+    var click = { name: link.dataset.contactEvent, position: link.dataset.posizione };
+    if (waitingForTracker) pendingClicks.push(click);
+    else if (trackerRequested && window.umami) sendClick(click);
+  });
+
+  document.getElementById("cookie-accept").addEventListener("click", function () { save(true, true); });
+  document.getElementById("cookie-reject").addEventListener("click", function () { save(false, false); });
+  document.getElementById("cookie-close").addEventListener("click", function () { save(false, false); });
+  document.getElementById("cookie-save").addEventListener("click", function () {
+    save(mapChoice.checked, statsChoice.checked);
+  });
+  manage.addEventListener("click", function (event) {
+    event.preventDefault();
+    openedFromFooter = true;
+    banner.hidden = false;
+    options.open = true;
+    mapChoice.focus({ preventScroll: true });
+  });
+
+  window.addEventListener("storage", function (event) {
+    if (event.key === preferenceKey || event.key === null) {
+      preferences = readPreferences();
+      applyPreferences();
+    }
+  });
+  // Il browser può ripristinare una pagina sospesa prima di una revoca in un'altra scheda.
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted) {
+      preferences = readPreferences();
+      applyPreferences();
+    }
+  });
+
+  applyPreferences();
 })();
 
 }); /* end DOMContentLoaded */

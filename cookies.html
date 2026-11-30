@@ -14,7 +14,7 @@
     <article class="panel legal-card">
       <p class="eyebrow">Cookie</p>
       <h1>Cookie Policy</h1>
-      <p><em>Ultimo aggiornamento: 28 aprile 2026</em></p>
+      <p><em>Ultimo aggiornamento: 30 novembre 2026</em></p>
 
       <h2>1. Cosa sono i cookie</h2>
       <p>
@@ -27,7 +27,7 @@
 
       <h3>2.1 Cookie tecnici (necessari)</h3>
       <p>
-        Questo sito utilizza un cookie tecnico memorizzato nel <strong>localStorage</strong> del browser:
+        Il sito salva le preferenze nel <strong>localStorage</strong> del browser, così da ricordare la scelta alle visite successive.
       </p>
       <div class="table-wrap">
       <table>
@@ -40,17 +40,16 @@
         </thead>
         <tbody>
           <tr>
-            <td><code>cookie-consent</code></td>
-            <td>Memorizza la scelta dell'utente relativa al consenso cookie (accettato/rifiutato)</td>
-            <td>Persistente (fino a cancellazione manuale)</td>
+            <td><code>cookie-preferences-v2</code></td>
+            <td>Scelte per mappa e statistiche, con la data di salvataggio</td>
+            <td>La scelta è valida per 180 giorni</td>
           </tr>
         </tbody>
       </table>
       </div>
       <p>
-        Questo cookie &egrave; strettamente necessario al funzionamento del banner di consenso e
-        non richiede il consenso preventivo dell'utente ai sensi dell'art. 122 del D.Lgs. 196/2003
-        e del Provvedimento del Garante del 10 giugno 2021.
+        La memorizzazione è necessaria per rispettare le preferenze. Le scelte già espresse nel vecchio
+        banner valgono solo per la mappa fino alla scadenza. Le statistiche richiedono una scelta esplicita.
       </p>
 
       <h3>2.2 Cookie di terze parti</h3>
@@ -60,8 +59,8 @@
       <p>
         Il sito incorpora una mappa di Google Maps per mostrare la posizione del negozio.
         Google pu&ograve; impostare cookie per il funzionamento del servizio e per finalit&agrave;
-        statistiche o pubblicitarie. Se l'utente rifiuta i cookie tramite il banner, l'iframe
-        di Google Maps viene rimosso dalla pagina.
+        statistiche o pubblicitarie. La mappa incorporata si carica dopo il consenso specifico. L'indirizzo del negozio
+        e il link esterno a Google Maps rimangono sempre disponibili.
       </p>
       <p>
         Informativa privacy di Google:
@@ -75,24 +74,32 @@
         le rispettive informative.
       </p>
 
+      <h3>2.4 Statistiche Umami</h3>
+      <p>
+        Se acconsenti alle statistiche, carichiamo Umami per misurare le visite e i clic su WhatsApp,
+        telefono, indicazioni stradali e social. Per WhatsApp registriamo la posizione del pulsante.
+        Umami distingue le visite con un identificativo temporaneo calcolato anche a partire dall'indirizzo IP
+        e dal tipo di browser. Non imposta cookie per questa misurazione.
+      </p>
+      <p>
+        Informativa privacy di Umami:
+        <a href="https://umami.is/privacy" target="_blank" rel="noopener noreferrer">umami.is/privacy</a>
+      </p>
+
       <h2>3. Gestione del consenso</h2>
       <p>
         Al primo accesso al sito, un banner informa l'utente sull'utilizzo dei cookie e dei
         servizi di terze parti. L'utente pu&ograve;:
       </p>
       <ul>
-        <li><strong>Accetta tutti</strong> &mdash; consente il caricamento di tutti i servizi di terze parti, inclusa la mappa di Google Maps</li>
-        <li><strong>Solo necessari</strong> &mdash; rifiuta i cookie non tecnici; la mappa di Google Maps non viene caricata</li>
-        <li><strong>Chiudere il banner (X)</strong> &mdash; equivale a rifiutare i cookie non tecnici, come previsto dalle Linee guida del Garante del 10 giugno 2021</li>
+        <li><strong>Accetta tutti</strong> abilita sia la mappa sia le statistiche.</li>
+        <li><strong>Personalizza le scelte</strong> permette di selezionare i singoli servizi e confermare con &ldquo;Salva scelte&rdquo;.</li>
+        <li><strong>Solo necessari</strong> o la chiusura del banner (X) disattivano entrambi i servizi.</li>
       </ul>
-      <p>
-        La mappa di Google Maps non viene caricata fino a quando l'utente non accetta esplicitamente
-        i cookie tramite il banner. In caso di rifiuto, viene mostrato un link diretto a Google Maps
-        in sostituzione della mappa incorporata.
-      </p>
+      <p>Puoi contattare il salone anche con entrambi i servizi disattivati.</p>
       <p>
         La scelta viene memorizzata nel localStorage del browser. Il banner verr&agrave; riproposto
-        dopo 6 mesi dalla scelta precedente, come previsto dalle linee guida del Garante.
+        dopo 180 giorni dalla scelta precedente.
         L'utente pu&ograve; modificare la propria scelta in qualsiasi momento cliccando sul link
         <strong>&ldquo;Gestisci cookie&rdquo;</strong> presente nel footer del sito.
       </p>
